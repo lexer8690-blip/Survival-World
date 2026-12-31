@@ -1,0 +1,264 @@
+{
+  "entities": {
+    "PlayerDirectory": {
+      "title": "PlayerDirectory",
+      "description": "Public zero-PII player directory profile for friend lookup, lobby display, and online status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nickname": { "type": "string" },
+        "nicknameLower": { "type": "string" },
+        "playerCode": { "type": "string" },
+        "bio": { "type": "string" },
+        "discoverable": { "type": "boolean" },
+        "onlineStatus": { "type": "string", "enum": ["online", "in_game", "offline"] },
+        "activeWorldId": { "type": "string" },
+        "loadout": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "nickname", "nicknameLower", "playerCode", "discoverable", "onlineStatus", "createdAt", "updatedAt"]
+    },
+    "PlayerPrivateAccount": {
+      "title": "PlayerPrivateAccount",
+      "description": "Owner-only isolated PII document holding account email and metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "email", "createdAt", "updatedAt"]
+    },
+    "PlayerSave": {
+      "title": "PlayerSave",
+      "description": "Persistent player survival state, inventory, equipped loadout, cosmetics, and settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "direction": { "type": "string", "enum": ["FRONT", "BACK", "LEFT", "RIGHT"] },
+        "hp": { "type": "integer" },
+        "maxHp": { "type": "integer" },
+        "hunger": { "type": "integer" },
+        "thirst": { "type": "integer" },
+        "stamina": { "type": "integer" },
+        "interiorId": { "type": "string" },
+        "respawnX": { "type": "number" },
+        "respawnY": { "type": "number" },
+        "kills": { "type": "integer" },
+        "daysSurvived": { "type": "integer" },
+        "inventory": { "type": "array" },
+        "loadout": { "type": "object" },
+        "unlockedCosmetics": { "type": "array" },
+        "languageCode": { "type": "string", "enum": ["en", "uk", "pl", "de", "es", "fr"] },
+        "qualityMode": { "type": "string", "enum": ["high", "balanced", "low"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "posX", "posY", "direction", "hp", "maxHp", "hunger", "thirst", "stamina", "inventory", "loadout", "unlockedCosmetics", "languageCode", "qualityMode", "createdAt", "updatedAt"]
+    },
+    "FriendRelation": {
+      "title": "FriendRelation",
+      "description": "Friend relationship entry inside user's friends subcollection.",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string" },
+        "nickname": { "type": "string" },
+        "playerCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending_in", "pending_out", "accepted"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["friendUid", "nickname", "playerCode", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Real-time notification record for friend requests, invites, accepts, and messages.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["friend_request", "friend_accepted", "lobby_invite", "message", "system"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "fromUid": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "readState": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["type", "title", "body", "fromUid", "readState", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Two-player private conversation metadata.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "memberNames": { "type": "object" },
+        "lastMessage": { "type": "string" },
+        "lastSenderUid": { "type": "string" },
+        "unreadByUid": { "type": "string" },
+        "unreadCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["memberUids", "memberNames", "lastMessage", "lastSenderUid", "unreadCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Private direct message with denormalized memberUids for flat security rules.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["memberUids", "senderUid", "senderName", "body", "createdAt"]
+    },
+    "Lobby": {
+      "title": "Lobby",
+      "description": "Private play-with-friends lobby room with invite code and join request approval.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "memberNames": { "type": "object" },
+        "pendingUids": { "type": "array" },
+        "pendingNames": { "type": "object" },
+        "maxPlayers": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "in_game", "closed"] },
+        "worldId": { "type": "string" },
+        "worldSeed": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["code", "hostUid", "hostName", "memberUids", "memberNames", "pendingUids", "pendingNames", "maxPlayers", "status", "worldId", "worldSeed", "createdAt", "updatedAt"]
+    },
+    "WorldPlayerState": {
+      "title": "WorldPlayerState",
+      "description": "Real-time multiplayer state of an active survivor in a shared world instance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nickname": { "type": "string" },
+        "worldId": { "type": "string" },
+        "active": { "type": "boolean" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "direction": { "type": "string", "enum": ["FRONT", "BACK", "LEFT", "RIGHT"] },
+        "animState": { "type": "string", "enum": ["IDLE", "WALK", "RUN", "INTERACT", "USE_ITEM", "HURT", "DEAD", "RESPAWN"] },
+        "hp": { "type": "integer" },
+        "interiorId": { "type": "string" },
+        "loadout": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "nickname", "worldId", "active", "posX", "posY", "direction", "animState", "hp", "loadout", "updatedAt"]
+    },
+    "WorldBasePiece": {
+      "title": "WorldBasePiece",
+      "description": "Persistent player-built base piece with strict ownerUid ownership verification.",
+      "type": "object",
+      "properties": {
+        "worldId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "tileX": { "type": "integer" },
+        "tileY": { "type": "integer" },
+        "pieceType": { "type": "string", "enum": ["WOOD_FLOOR", "WOOD_WALL", "WOOD_DOOR", "WOOD_WINDOW", "METAL_WALL", "STORAGE_CRATE", "CAMPFIRE", "WORKBENCH", "TORCH"] },
+        "hp": { "type": "integer" },
+        "doorOpen": { "type": "boolean" },
+        "storedItems": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["worldId", "ownerUid", "ownerName", "tileX", "tileY", "pieceType", "hp", "createdAt", "updatedAt"]
+    },
+    "WorldDeathBag": {
+      "title": "WorldDeathBag",
+      "description": "Loot bag spawned on player death containing all carried and equipped items.",
+      "type": "object",
+      "properties": {
+        "worldId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "posX": { "type": "number" },
+        "posY": { "type": "number" },
+        "interiorId": { "type": "string" },
+        "items": { "type": "array" },
+        "claimed": { "type": "boolean" },
+        "claimedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["worldId", "ownerUid", "ownerName", "posX", "posY", "items", "claimed", "createdAt", "updatedAt"]
+    },
+    "WorldMeta": {
+      "title": "WorldMeta",
+      "description": "Immutable shared world configuration and synchronized day/night epoch origin.",
+      "type": "object",
+      "properties": {
+        "worldId": { "type": "string" },
+        "worldSeed": { "type": "integer" },
+        "epochOriginMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["worldId", "worldSeed", "epochOriginMs", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/player_directory/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerDirectory" },
+      "description": "Public zero-PII player directory for friend search and online status."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PlayerPrivateAccount" },
+      "description": "Owner-isolated PII account metadata."
+    },
+    "/users/{userId}/saves/{saveId}": {
+      "schema": { "$ref": "#/entities/PlayerSave" },
+      "description": "Owner-isolated survival save state, inventory, wardrobe, and settings."
+    },
+    "/users/{userId}/friends/{friendUid}": {
+      "schema": { "$ref": "#/entities/FriendRelation" },
+      "description": "User friend list and pending friend requests."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Real-time notifications per user."
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 2-player conversation threads."
+    },
+    "/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Direct messages with denormalized memberUids."
+    },
+    "/lobbies/{roomCode}": {
+      "schema": { "$ref": "#/entities/Lobby" },
+      "description": "Private friend lobbies with 6-character invite codes."
+    },
+    "/worlds/{worldId}/players/{userId}": {
+      "schema": { "$ref": "#/entities/WorldPlayerState" },
+      "description": "Live multiplayer positions and animations."
+    },
+    "/worlds/{worldId}/base_pieces/{pieceId}": {
+      "schema": { "$ref": "#/entities/WorldBasePiece" },
+      "description": "Persistent player-built bases with owner verification."
+    },
+    "/worlds/{worldId}/death_bags/{bagId}": {
+      "schema": { "$ref": "#/entities/WorldDeathBag" },
+      "description": "Dropped death loot bags lootable by any player in the world."
+    },
+    "/worlds/{worldId}/state/{docId}": {
+      "schema": { "$ref": "#/entities/WorldMeta" },
+      "description": "Synchronized shared world seed and day/night epoch origin."
+    }
+  }
+}
